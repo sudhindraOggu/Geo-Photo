@@ -3,21 +3,34 @@ import { Link } from "react-router-dom";
 
 export default function Profile() {
     const [photos, setPhotos] = useState([]);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        const storedPhotos = JSON.parse(localStorage.getItem("photos")) || [];
-        setPhotos(storedPhotos);
+        fetch("http://localhost:5000/api/photos")
+            .then(res => res.json())
+            .then(data => {
+                setPhotos(data);
+                setLoading(false);
+            })
+            .catch(err => {
+                console.error(err);
+                setLoading(false);
+            });
     }, []);
 
     return (
         <div className="page">
             <h2>Your Photos</h2>
 
-            {photos.length === 0 && <p>No photos captured yet.</p>}
+            {loading && <p>Loading...</p>}
 
-            {photos.map((p, index) => (
+            {!loading && photos.length === 0 && (
+                <p>No photos found.</p>
+            )}
+
+            {photos.map(photo => (
                 <div
-                    key={index}
+                    key={photo._id}
                     style={{
                         marginBottom: "20px",
                         background: "#fff",
@@ -27,13 +40,13 @@ export default function Profile() {
                     }}
                 >
                     <img
-                        src={p.image}
+                        src={photo.image}
                         alt="Captured"
                         style={{ width: "100%", borderRadius: "8px" }}
                     />
-                    <p>📍 Latitude: {p.lat}</p>
-                    <p>📍 Longitude: {p.lon}</p>
-                    <p>🕒 {p.time}</p>
+                    <p>📍 Latitude: {photo.lat}</p>
+                    <p>📍 Longitude: {photo.lon}</p>
+                    <p>🕒 {photo.time}</p>
                 </div>
             ))}
 

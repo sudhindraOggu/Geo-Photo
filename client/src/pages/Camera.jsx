@@ -68,23 +68,51 @@ export default function Camera() {
 
         setPhoto(imageData);
 
-        const stream = video.srcObject;
-        stream.getTracks().forEach(track => track.stop());
+        if (video.srcObject) {
+            video.srcObject.getTracks().forEach(track => track.stop());
+        }
+
     };
 
-    const savePhoto = () => {
-        const photos = JSON.parse(localStorage.getItem("photos")) || [];
+    
 
-        const newPhoto = {
+
+
+    const savePhoto = async () => {
+
+        if (!photo || lat === null || lon === null) {
+        alert("Photo or location missing");
+        return;
+    }
+    
+        const payload = {
             image: photo,
             lat,
             lon,
             time: new Date().toLocaleString(),
         };
 
-        photos.push(newPhoto);
-        localStorage.setItem("photos", JSON.stringify(photos));
+        try {
+            const res = await fetch("http://localhost:5000/api/photos", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(payload),
+            });
+
+            if (!res.ok) {
+                throw new Error("Failed to save photo");
+            }
+
+            alert("Photo saved successfully");
+        } catch (err) {
+            alert("Error saving photo");
+            console.error(err);
+        }
     };
+
+
 
 
     return (
@@ -116,13 +144,14 @@ export default function Camera() {
                     <p>📍 Latitude: {lat}</p>
                     <p>📍 Longitude: {lon}</p>
                     <button
-                        onClick={() => {
-                            savePhoto();
+                        onClick={async () => {
+                            await savePhoto();
                             window.location.href = "/profile";
                         }}
                     >
                         Save & View Profile
                     </button>
+
 
                 </>
             )}
